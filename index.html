@@ -112,9 +112,11 @@
     <div class="footer-brand"><a class="brand brand-footer" href="#home"><span class="brand-mark">K</span><span><strong>KILLZEMPIRE</strong><small>Information. Opportunity. Empowerment.</small></span></a><p>Your digital home for information, opportunity, business and community.</p></div>
     <div><strong>Explore</strong><a href="#departments">Departments</a><a href="#supportOptions">Support options</a><a href="#connect">KillzEmpire Connect</a></div>
     <div><strong>Support</strong><a href="#supportOptions">Email support</a><a href="#supportOptions">Live chat</a><a href="#enquiries">Contact information</a></div>
-    <div><strong>Project status</strong><span>Website foundation preview</span><span>Backend not connected</span><span>Support integrations pending</span></div>
+    <div><strong>Project status</strong><span>Website foundation preview</span><span id="backendStatus" aria-live="polite">Checking database connection…</span><span>Support integrations pending</span></div>
     <div class="copyright">© <span id="year"></span> KILLZEMPIRE. Information. Opportunity. Empowerment.</div>
   </footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
