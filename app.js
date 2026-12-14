@@ -10,7 +10,28 @@ mainNav?.querySelectorAll("a").forEach(link => link.addEventListener("click", ()
   menuToggle?.setAttribute("aria-expanded", "false");
 }));
 
-document.getElementById("year").textContent = new Date().getFullYear();
+const year = document.getElementById("year");
+if (year) year.textContent = new Date().getFullYear();
+
+const departmentDetails = {
+  news: ["News & Updates", "Find local, national and international news, entertainment, trending stories and important updates. Published articles will appear here when the content system is connected."],
+  jobs: ["Jobs & Careers", "Explore vacancies, internships, graduate programmes, remote opportunities and practical career resources. Listings will be connected in a later development stage."],
+  scholarships: ["Scholarships & Fellowships", "Browse scholarship and fellowship announcements, eligibility requirements, benefits, deadlines and official application links. KILLZEMPIRE shares information; it does not award scholarships."],
+  tv: ["KillzEmpire TV", "A community video-sharing feed where members and authorised creators can publish videos, add captions, follow creators, and interact through likes and comments. Video hosting, accounts and moderation are not connected yet."],
+  business: ["Business & Finance", "Explore entrepreneurship, business opportunities, financial information, practical resources and business growth insights."],
+  marketplace: ["Marketplace", "Discover products and services, explore vendor listings and connect with sellers. Vendor accounts, product listings and transactions are planned for a later stage."],
+  email: ["Customer Support – Email", "Use email correspondence for enquiries, complaints, feedback and issues that need a written response. The official support email address will be added when configured."],
+  chat: ["Online Support – Live Chat", "Get real-time assistance from a support representative when one is available. Live chat will be connected after the support platform and agent workflow are configured."],
+  connect: ["KillzEmpire Connect", "A broader professional and community network for member profiles, text and image posts, discussions, following, connections and private messaging. Member accounts and the backend are not connected yet."]
+};
+document.querySelectorAll(".dept-card").forEach(card => {
+  card.addEventListener("click", () => {
+    const item = departmentDetails[card.dataset.department];
+    if (!item) return;
+    const panel = document.getElementById("detailPanel");
+    panel.innerHTML = `<span class="eyebrow blue">DEPARTMENT INFORMATION</span><h2>${item[0]}</h2><p>${item[1]}</p>`;
+  });
+});
 
 const searchForm = document.getElementById("siteSearch");
 searchForm?.addEventListener("submit", event => {
@@ -24,15 +45,6 @@ searchForm?.addEventListener("submit", event => {
     if (match) shown++;
   });
   document.getElementById("emptyState").hidden = shown !== 0;
-  document.getElementById("searchHint").textContent = term ? `${shown} department${shown === 1 ? "" : "s"} matched. This search covers department descriptions only.` : "Showing all departments.";
+  document.getElementById("searchHint").textContent = term ? `${shown} department${shown === 1 ? "" : "s"} matched.` : "Showing all departments.";
   document.getElementById("departments").scrollIntoView({behavior:"smooth"});
-});
-
-document.getElementById("enquiryForm")?.addEventListener("submit", event => {
-  event.preventDefault();
-  document.getElementById("formNote").textContent = "Preview complete. Nothing was sent or saved because no backend is connected.";
-});
-document.getElementById("newsletterForm")?.addEventListener("submit", event => {
-  event.preventDefault();
-  document.getElementById("newsletterNote").textContent = "Thanks for testing the preview. No email address was submitted or stored.";
 });

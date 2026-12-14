@@ -11,15 +11,14 @@
 <body>
   <div class="announcement">Your digital home for information, opportunity and empowerment.</div>
   <header class="site-header">
-    <a class="brand" href="#home" aria-label="KillzEmpire home">
+    <a class="brand" href="#home" aria-label="KILLZEMPIRE home">
       <span class="brand-mark">K</span>
       <span><strong>KILLZEMPIRE</strong><small>Information. Opportunity. Empowerment.</small></span>
     </a>
     <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
     <nav class="main-nav" id="mainNav">
-      <a href="#departments">Departments</a><a href="#services">Our Services</a>
-      <a href="#marketplace">Marketplace</a><a href="#connect">Connect</a>
-      
+      <a href="#departments">Departments</a><a href="#departmentDetails">Explore</a>
+      <a href="#supportOptions">Support</a><a href="#connect">Connect</a>
     </nav>
   </header>
 
@@ -31,98 +30,89 @@
         <p>Find the information, opportunities, services and connections that help you move forward — all in one place.</p>
         <div class="hero-actions"><a class="btn btn-light" href="#departments">Explore departments</a><a class="btn btn-outline" href="#connect">Discover Connect</a></div>
       </div>
-      <div class="hero-panel">
+      <div class="hero-panel" aria-hidden="true">
+        <div class="hero-orbit"><span>K</span></div>
+        <p>Information <i>•</i> Opportunity <i>•</i> Empowerment</p>
       </div>
     </section>
 
     <section class="search-band">
       <div><strong>What are you looking for?</strong><small>Search across the KillzEmpire platform.</small></div>
-      <form id="siteSearch" class="search-form"><input id="searchInput" type="search" placeholder="Try jobs, scholarships, business..." aria-label="Search departments"><button class="btn btn-primary">Search</button></form>
+      <form id="siteSearch" class="search-form"><input id="searchInput" type="search" placeholder="Try jobs, scholarships, business..." aria-label="Search departments"><button class="btn btn-primary" type="submit">Search</button></form>
       <p class="search-hint" id="searchHint" aria-live="polite"></p>
     </section>
 
     <section class="section" id="departments">
-      <div class="section-heading"><div><span class="eyebrow blue">EXPLORE THE PLATFORM</span><h2>Nine departments. One destination.</h2><p>Explore the different ways KillzEmpire can inform, connect and empower you.</p></div></div>
+      <div class="section-heading"><div><span class="eyebrow blue">EXPLORE THE PLATFORM</span><h2>Explore KILLZEMPIRE</h2><p>Discover the different ways KillzEmpire can inform, connect and empower you.</p></div></div>
       <div class="department-grid" id="departmentGrid">
-        <a class="dept-card" href="#news" data-search="news updates local national international entertainment trending"><span class="dept-icon">▤</span><small>01 / MEDIA</small><h3>News & Updates</h3><p>Local, national and international news, entertainment and trending stories.</p><span class="card-link">Explore news →</span></a>
-        <a class="dept-card" href="#jobs" data-search="jobs careers vacancies internships graduate trainee remote"><span class="dept-icon">▣</span><small>02 / CAREERS</small><h3>Jobs & Careers</h3><p>Vacancies, internships, graduate programmes and career resources.</p><span class="card-link">Find opportunities →</span></a>
-        <a class="dept-card" href="#scholarships" data-search="scholarships fellowships grants study fully funded"><span class="dept-icon">⌑</span><small>03 / EDUCATION</small><h3>Scholarships & Fellowships</h3><p>Get scholarship and fellowship announcements, eligibility requirements, deadlines and official application links.</p><span class="card-link">Explore scholarships →</span></a>
-        <a class="dept-card" href="#tv" data-search="tv videos interviews tutorials educational entertainment"><span class="dept-icon">▷</span><small>04 / VIDEO</small><h3>KillzEmpire TV</h3><p>A community video feed where you and other members can post, discover and watch videos.</p><span class="card-link">Watch content →</span></a>
-        <a class="dept-card" href="#business" data-search="business finance entrepreneurship opportunities financial resources"><span class="dept-icon">↗</span><small>05 / ENTERPRISE</small><h3>Business & Finance</h3><p>Business insights, entrepreneurship and useful financial information.</p><span class="card-link">Explore business →</span></a>
-        <a class="dept-card" href="#marketplace" data-search="marketplace products services vendors sellers shop"><span class="dept-icon">◇</span><small>06 / COMMERCE</small><h3>Marketplace</h3><p>Discover products and services and connect directly with vendors.</p><span class="card-link">Visit marketplace →</span></a>
-        <a class="dept-card" href="#support" data-search="customer support live chat email complaint enquiries"><span class="dept-icon">✉</span><small>07 / CLIENT SERVICES</small><h3>Customer Support Services</h3><p>Professional customer care, enquiries, follow-ups and support.</p><span class="card-link">Request support →</span></a>
-        <a class="dept-card" href="#assistant" data-search="virtual assistant administrative data entry research documents email"><span class="dept-icon">⌘</span><small>08 / REMOTE SERVICES</small><h3>Virtual Assistant Services</h3><p>Administrative support, research, data entry and email management.</p><span class="card-link">Request assistance →</span></a>
-        <a class="dept-card dept-featured" href="#connect" data-search="connect social networking members profiles follow posts messages community"><span class="dept-icon">◎</span><small>09 / COMMUNITY</small><h3>KILLZEMPIRE CONNECT</h3><p>Meet professionals, entrepreneurs and opportunity seekers in one community.</p><span class="card-link">Discover the community →</span></a>
+        <a class="dept-card dept-news" href="#departmentDetails" data-department="news" data-search="news updates local national international entertainment trending">
+          <span class="dept-icon">▤</span><h3>News &amp; Updates</h3><p>Local, national and international news, entertainment and trending stories.</p><span class="card-link">Explore news →</span>
+        </a>
+        <a class="dept-card dept-jobs" href="#departmentDetails" data-department="jobs" data-search="jobs careers vacancies internships graduate trainee remote">
+          <span class="dept-icon">▣</span><h3>Jobs &amp; Careers</h3><p>Vacancies, internships, graduate programmes and career resources.</p><span class="card-link">Find opportunities →</span>
+        </a>
+        <a class="dept-card dept-scholarships" href="#departmentDetails" data-department="scholarships" data-search="scholarships fellowships grants study fully funded">
+          <span class="dept-icon">⌑</span><h3>Scholarships &amp; Fellowships</h3><p>Get announcements, eligibility requirements, benefits, deadlines and official application links. KillzEmpire shares information; it does not award scholarships.</p><span class="card-link">Explore scholarships →</span>
+        </a>
+        <a class="dept-card dept-tv" href="#departmentDetails" data-department="tv" data-search="tv videos interviews tutorials educational entertainment creators">
+          <span class="dept-icon">▷</span><h3>KillzEmpire TV</h3><p>A community video feed where members can post, discover, watch and interact with videos.</p><span class="card-link">Watch content →</span>
+        </a>
+        <a class="dept-card dept-business" href="#departmentDetails" data-department="business" data-search="business finance entrepreneurship opportunities financial resources">
+          <span class="dept-icon">↗</span><h3>Business &amp; Finance</h3><p>Business insights, entrepreneurship, financial information and useful resources.</p><span class="card-link">Explore business →</span>
+        </a>
+        <a class="dept-card dept-marketplace" href="#departmentDetails" data-department="marketplace" data-search="marketplace products services vendors sellers shop">
+          <span class="dept-icon">◇</span><h3>Marketplace</h3><p>Discover products and services and connect with vendors and sellers.</p><span class="card-link">Visit marketplace →</span>
+        </a>
+        <a class="dept-card dept-email" href="#departmentDetails" data-department="email" data-search="customer support email complaints enquiries feedback">
+          <span class="dept-icon">✉</span><h3>Customer Support – Email</h3><p>Send enquiries, complaints and feedback, and receive assistance through email.</p><span class="card-link">Contact by email →</span>
+        </a>
+        <a class="dept-card dept-chat" href="#departmentDetails" data-department="chat" data-search="online support live chat representative help">
+          <span class="dept-icon">◌</span><h3>Online Support – Live Chat</h3><p>Get help through live chat with a support representative when one is available.</p><span class="card-link">Open online support →</span>
+        </a>
+        <a class="dept-card dept-connect" href="#departmentDetails" data-department="connect" data-search="connect social networking members profiles follow posts messages community">
+          <span class="dept-icon">◎</span><h3>KillzEmpire Connect</h3><p>Meet professionals, entrepreneurs and opportunity seekers in one community.</p><span class="card-link">Discover the community →</span>
+        </a>
       </div>
       <p class="empty-state" id="emptyState" hidden>No matching department found. Try another search.</p>
     </section>
 
-    <section class="feature-strip" id="highlights">
-      <div><span class="eyebrow">WHAT'S COMING TO KILLZEMPIRE</span><h2>A platform built around your next step.</h2><p>From finding a new opportunity to growing a business or building a professional network, the departments are designed to work together.</p></div>
+    <section class="section detail-section" id="departmentDetails" aria-live="polite">
+      <div class="detail-panel" id="detailPanel">
+        <span class="eyebrow blue">DEPARTMENT INFORMATION</span>
+        <h2>One platform. Many ways to move forward.</h2>
+        <p>Select any department above to see more information here. Each department appears once in the department directory.</p>
+      </div>
+    </section>
+
+    <section class="feature-strip">
+      <div><span class="eyebrow">THE KILLZEMPIRE PLATFORM</span><h2>A platform built around your next step.</h2><p>From finding a new opportunity to growing a business or building a professional network, explore the resources and services available across KILLZEMPIRE.</p></div>
       <div class="feature-points"><span>✓ Opportunity discovery</span><span>✓ Business visibility</span><span>✓ Professional connections</span><span>✓ Useful services and resources</span></div>
     </section>
 
-    <section class="section content-sections">
-      <div class="content-card" id="news"><span class="eyebrow blue">01 / NEWS & UPDATES</span><h2>Stay informed.</h2><p>News, important updates and stories that matter. Published articles will appear here when the content system is connected.</p><span class="status">Content area preview</span></div>
-      <div class="content-card" id="jobs"><span class="eyebrow blue">02 / JOBS & CAREERS</span><h2>Your next opportunity starts here.</h2><p>Job vacancies, internships, graduate trainee programmes and remote work opportunities.</p><span class="status">Listings not yet connected</span></div>
-      <div class="content-card" id="scholarships"><span class="eyebrow blue">03 / SCHOLARSHIPS & FELLOWSHIPS</span><h2>Scholarship updates and application information.</h2><p>Find announcements about scholarships, fellowships and grants, with eligibility requirements, deadlines and links to the official application pages. KillzEmpire shares information; it does not award or provide the scholarships.</p><span class="status">Updates and links not yet connected</span></div>
-      <div class="content-card" id="tv"><span class="eyebrow blue">04 / KILLZEMPIRE TV</span><h2>Learn. Watch. Get inspired.</h2><p>A video-sharing feed for everyone on KillzEmpire. The owner, members and other authorised users can publish videos, while viewers discover videos from across the community.</p><span class="status">Video feed preview — uploads not connected</span></div>
-      <div class="content-card" id="business"><span class="eyebrow blue">05 / BUSINESS & FINANCE</span><h2>Ideas that move business forward.</h2><p>Entrepreneurship, business opportunities, financial information and practical resources.</p><span class="status">Content area preview</span></div>
-    </section>
-
-    <section class="section tv-feed-section" id="tv-feed">
-      <div class="section-heading"><div><span class="eyebrow blue">04 / KILLZEMPIRE TV</span><h2>A video feed for everybody.</h2><p>KillzEmpire TV is not limited to official programmes. Members and authorised creators should have a place to publish their own videos, and everyone can discover videos shared by the community.</p></div><span class="status">Feed design planned</span></div>
-      <div class="tv-feed-preview">
-        <div class="tv-preview-icon">▶</div>
-        <div><h3>Videos from across the KillzEmpire community</h3><p>In the functional stage, signed-in members will be able to upload or share videos, write captions, follow creators, like and comment, and report inappropriate content. Video hosting, upload limits and moderation rules will be configured before public uploads are enabled.</p></div>
+    <section class="section support-options" id="supportOptions">
+      <div class="section-heading"><div><span class="eyebrow blue">WE'RE HERE TO HELP</span><h2>Choose how to contact support</h2><p>Two distinct ways to reach the KILLZEMPIRE support team.</p></div></div>
+      <div class="support-grid">
+        <article class="support-card support-email"><span class="dept-icon">✉</span><h3>Customer Support – Email</h3><p>For enquiries, complaints, feedback and issues that can be handled through email correspondence.</p><span class="status">Email channel planned — address to be configured</span></article>
+        <article class="support-card support-chat"><span class="dept-icon">◌</span><h3>Online Support – Live Chat</h3><p>For visitors who want to chat with a support representative in real time, when an agent is available.</p><span class="status">Live chat planned — Zendesk integration not connected</span></article>
       </div>
-    </section>
-
-    <section class="section market-section" id="marketplace">
-      <div class="section-heading"><div><span class="eyebrow blue">06 / MARKETPLACE</span><h2>Bring products and services closer to customers.</h2><p>A future directory for vendors, products, service listings and customer enquiries.</p></div><span class="status">Marketplace preview</span></div>
-      <div class="market-placeholder"><div class="market-symbol">◇</div><div><h3>Discover. Connect. Trade.</h3><p>Vendor registration, product listings, categories and contact-seller tools will be added in the functional stage.</p></div></div>
-    </section>
-
-    <section class="section services-grid" id="services">
-      <div class="service-card" id="support"><span class="eyebrow blue">07 / CUSTOMER SUPPORT</span><h2>Support that puts customers first.</h2><p>Live chat support, email support, customer enquiries, complaint handling and follow-ups.</p><a class="text-link" href="#enquiries">Make a service enquiry →</a></div>
-      <div class="service-card" id="assistant"><span class="eyebrow blue">08 / VIRTUAL ASSISTANT</span><h2>Reliable help for your workload.</h2><p>Administrative assistance, data entry, internet research, document preparation and email management.</p><a class="text-link" href="#enquiries">Request virtual assistance →</a></div>
     </section>
 
     <section class="connect-section" id="connect">
-      <div><span class="eyebrow">09 / KILLZEMPIRE CONNECT</span><h2>Connections create possibilities.</h2><p>A professional community where members can build profiles, share updates, follow people, discover opportunities and develop meaningful relationships.</p><div class="connect-tags"><span>Member profiles</span><span>Posts & discussions</span><span>Following</span><span>Private messaging</span><span>Communities</span></div></div>
-      <div class="connect-panel"><div class="avatar-row"><span class="avatar">K</span><span class="avatar alt">E</span><span class="avatar third">+</span></div><h3>Your professional community.</h3><p>Registration, member accounts and messaging require the backend and security setup.</p><span class="status status-dark">Design preview — no accounts yet</span></div>
+      <div><span class="eyebrow">KILLZEMPIRE CONNECT</span><h2>Connections create possibilities.</h2><p>A professional community where members can build profiles, share updates, follow people, discover opportunities and develop meaningful relationships.</p><div class="connect-tags"><span>Member profiles</span><span>Posts &amp; discussions</span><span>Following</span><span>Private messaging</span><span>Communities</span></div></div>
+      <div class="connect-panel"><div class="avatar-row"><span class="avatar">K</span><span class="avatar alt">E</span><span class="avatar third">+</span></div><h3>Your professional community.</h3><p>Registration, member accounts and messaging require backend and security setup.</p><span class="status status-dark">Design preview — no accounts yet</span></div>
     </section>
 
     <section class="section enquiry-section" id="enquiries">
-      <div><span class="eyebrow blue">LET'S WORK TOGETHER</span><h2>How can KillzEmpire help you?</h2><p>Use this preview form to see the information we plan to collect. It does not send or store enquiries yet.</p></div>
-      <form class="enquiry-form" id="enquiryForm">
-        <label>Your name<input required name="name" placeholder="Enter your name"></label>
-        <label>Email address<input required type="email" name="email" placeholder="you@example.com"></label>
-        <label>What do you need help with?<select name="service"><option>Customer Support Services</option><option>Virtual Assistant Services</option><option>Marketplace / Vendor Enquiry</option><option>General Enquiry</option></select></label>
-        <label>Your message<textarea required name="message" rows="4" placeholder="Tell us a little about your enquiry"></textarea></label>
-        <button class="btn btn-primary" type="submit">Preview enquiry</button><p class="form-note" id="formNote" aria-live="polite">Demo only: this form is not connected to email or a database.</p>
-      </form>
-    </section>
-
-    <section class="newsletter">
-      <div><span class="eyebrow">STAY IN THE LOOP</span><h2>Opportunities worth knowing about.</h2><p>A newsletter can bring important updates and opportunities straight to your inbox.</p></div>
-      <form id="newsletterForm"><input type="email" required placeholder="Enter your email address" aria-label="Email address"><button class="btn btn-light">Join the list</button><small id="newsletterNote">Newsletter signup is a design preview and is not connected yet.</small></form>
-    </section>
-
-    <section class="section admin-section" id="admin">
-      <div class="section-heading"><div><span class="eyebrow blue">SITE MANAGEMENT</span><h2>Administrator dashboard preview</h2><p>A planned control centre for managing the platform without editing code.</p></div><span class="status">Not a secure admin login</span></div>
-      <div class="admin-grid">
-        <div class="admin-tile"><b>09</b><span>Departments</span></div><div class="admin-tile"><b>—</b><span>Published articles</span></div><div class="admin-tile"><b>—</b><span>Job listings</span></div><div class="admin-tile"><b>—</b><span>Members</span></div><div class="admin-tile"><b>—</b><span>Vendor listings</span></div><div class="admin-tile"><b>—</b><span>Enquiries</span></div>
-      </div>
-      <p class="admin-warning">This is a visual dashboard preview only. It has no login, database, publishing controls or member-management capability. Do not enter passwords or private information here.</p>
+      <div><span class="eyebrow blue">LET'S WORK TOGETHER</span><h2>How can KILLZEMPIRE help you?</h2><p>This is a layout preview. Enquiry submission will be enabled after a secure email or support system is connected.</p></div>
+      <div class="enquiry-note"><h3>Support channels</h3><p><strong>Email:</strong> for enquiries, complaints and feedback.</p><p><strong>Live chat:</strong> for real-time assistance when agents are online.</p><span class="status">Forms and support channels are not connected yet</span></div>
     </section>
   </main>
 
   <footer class="footer">
     <div class="footer-brand"><a class="brand brand-footer" href="#home"><span class="brand-mark">K</span><span><strong>KILLZEMPIRE</strong><small>Information. Opportunity. Empowerment.</small></span></a><p>Your digital home for information, opportunity, business and community.</p></div>
-    <div><strong>Explore</strong><a href="#departments">All departments</a><a href="#marketplace">Marketplace</a><a href="#connect">KillzEmpire Connect</a></div>
-    <div><strong>Services</strong><a href="#support">Customer Support</a><a href="#assistant">Virtual Assistant</a><a href="#enquiries">Contact / Enquiries</a></div>
-    <div><strong>Project status</strong><span>Stage 1 foundation preview</span><span>Backend not connected</span><span>Free hosting planned</span></div>
+    <div><strong>Explore</strong><a href="#departments">Departments</a><a href="#supportOptions">Support options</a><a href="#connect">KillzEmpire Connect</a></div>
+    <div><strong>Support</strong><a href="#supportOptions">Email support</a><a href="#supportOptions">Live chat</a><a href="#enquiries">Contact information</a></div>
+    <div><strong>Project status</strong><span>Website foundation preview</span><span>Backend not connected</span><span>Support integrations pending</span></div>
     <div class="copyright">© <span id="year"></span> KILLZEMPIRE. Information. Opportunity. Empowerment.</div>
   </footer>
   <script src="app.js"></script>
