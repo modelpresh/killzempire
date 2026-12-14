@@ -60,6 +60,11 @@ searchForm?.addEventListener("submit", event => {
   const signupTab = document.getElementById("showSignup");
   const loginTab = document.getElementById("showLogin");
   const signOutButton = document.getElementById("signOutButton");
+  const dashboard = document.getElementById("memberDashboard");
+  const dashboardName = document.getElementById("dashboardName");
+  const dashboardAvatar = document.getElementById("dashboardAvatar");
+  const composerAvatar = document.getElementById("composerAvatar");
+  const dashboardSignOut = document.getElementById("dashboardSignOut");
   let authClient = null;
 
   function setMessage(text, isError = false) {
@@ -84,11 +89,20 @@ searchForm?.addEventListener("submit", event => {
       if (signupForm) signupForm.hidden = true;
       if (loginForm) loginForm.hidden = true;
     }
+    if (dashboard) dashboard.hidden = !isSignedIn;
     if (signedInPanel) signedInPanel.hidden = !isSignedIn;
     if (signupTab) signupTab.disabled = isSignedIn;
     if (loginTab) loginTab.disabled = isSignedIn;
-    if (welcome && user) welcome.textContent = `You are signed in as ${user.user_metadata?.full_name || user.email || "KILLZEMPIRE member"}.`;
-    if (isSignedIn) setMessage("You are securely signed in.");
+    const displayName = user?.user_metadata?.full_name || user?.email || "KILLZEMPIRE member";
+    if (welcome && user) welcome.textContent = `You are signed in as ${displayName}.`;
+    if (dashboardName && user) dashboardName.textContent = displayName;
+    const initial = displayName.trim().charAt(0).toUpperCase() || "K";
+    if (dashboardAvatar) dashboardAvatar.textContent = initial;
+    if (composerAvatar) composerAvatar.textContent = initial;
+    if (isSignedIn) {
+      setMessage("You are securely signed in. Your member dashboard is ready; community tools are being added in stages.");
+      dashboard?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   }
 
   signupTab?.addEventListener("click", () => showTab("signup"));
@@ -169,15 +183,18 @@ searchForm?.addEventListener("submit", event => {
     }
   });
 
-  signOutButton?.addEventListener("click", async () => {
+  async function signOutMember(button) {
     if (!authClient) return;
-    signOutButton.disabled = true;
+    if (button) button.disabled = true;
     const { error } = await authClient.auth.signOut();
-    signOutButton.disabled = false;
+    if (button) button.disabled = false;
     if (error) setMessage(error.message || "Sign out did not complete. Please try again.", true);
     else {
       showTab("signup");
       setMessage("You have signed out.");
+      document.getElementById("memberAccess")?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-  });
+  }
+  signOutButton?.addEventListener("click", () => signOutMember(signOutButton));
+  dashboardSignOut?.addEventListener("click", () => signOutMember(dashboardSignOut));
 })();
