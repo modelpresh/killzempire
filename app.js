@@ -301,12 +301,38 @@ searchForm?.addEventListener("submit", event => {
   const $ = id => document.getElementById(id);
   const safeText = (tag, text, className) => { const node = document.createElement(tag); node.textContent = text || ""; if (className) node.className = className; return node; };
   async function loadCommunityFeed() {
-    if (!authClient || !$("communityFeed")) return;
-    const { data, error } = await authClient.from("community_posts").select("id,author_id,content,created_at").order("created_at", { ascending: false }).limit(40);
-    const target = $("communityFeed"); target.replaceChildren();
-    if (error) { target.append(safeText("p", "Community feed is unavailable. Run the platform setup SQL and refresh.", "muted")); return; }
-    if (!data?.length) { target.append(safeText("p", "No posts yet. Be the first to share an update.", "muted")); return; }
-    data.forEach(post => { const card=safeText("article", "", "content-card"); const body=safeText("p", post.content); const meta=safeText("small", new Date(post.created_at).toLocaleString(), "muted"); card.append(body,meta); target.append(card); });
+    const target = $("communityFeed");
+    if (!authClient || !target || !currentUserId) return false;
+    target.replaceChildren(safeText("p", "Loading posts…", "muted"));
+    try {
+      const { data, error } = await authClient
+        .from("community_posts")
+        .select("id,author_id,content,created_at")
+        .order("created_at", { ascending: false })
+        .limit(40);
+      target.replaceChildren();
+      if (error) {
+        console.error("KILLZEMPIRE community feed query failed:", error);
+        target.append(safeText("p", `Posts could not be loaded: ${error.message || "Database request failed."}`, "muted"));
+        return false;
+      }
+      if (!data?.length) {
+        target.append(safeText("p", "No posts yet. Be the first to share an update.", "muted"));
+        return true;
+      }
+      data.forEach(post => {
+        const card = safeText("article", "", "content-card");
+        const body = safeText("p", post.content);
+        const meta = safeText("small", new Date(post.created_at).toLocaleString(), "muted");
+        card.append(body, meta);
+        target.append(card);
+      });
+      return true;
+    } catch (error) {
+      console.error("KILLZEMPIRE community feed unexpected error:", error);
+      target.replaceChildren(safeText("p", "The posts feed could not be loaded. Please refresh and try again.", "muted"));
+      return false;
+    }
   }
   async function loadTVFeed() {
     if (!authClient || !$("tvFeed")) return; const { data,error }=await authClient.from("tv_videos").select("id,title,video_url,caption,created_at").eq("is_published",true).order("created_at",{ascending:false}).limit(30); const target=$("tvFeed"); target.replaceChildren();
@@ -320,7 +346,44 @@ searchForm?.addEventListener("submit", event => {
   async function loadMemberDirectory() {
     if(!authClient||!$("memberDirectory"))return; const {data,error}=await authClient.from("profiles").select("id,display_name,bio").neq("id",currentUserId).limit(20);const target=$("memberDirectory");target.replaceChildren();if(error){target.append(safeText("p","Member directory is unavailable. Check profile read policies.","muted"));return;}if(!data?.length){target.append(safeText("p","No other member profiles to show yet.","muted"));return;}data.forEach(p=>{const row=safeText("div","","directory-row");row.append(safeText("strong",p.display_name||"KILLZEMPIRE member"),safeText("small",p.bio||"Community member"));target.append(row);});
   }
-  $("postForm")?.addEventListener("submit",async e=>{e.preventDefault();const content=$("postContent").value.trim();if(!content||!currentUserId)return;const button=e.currentTarget.querySelector("button");button.disabled=true;const {error}=await authClient.from("community_posts").insert({author_id:currentUserId,content});button.disabled=false;$("postMessage").textContent=error?"Post could not be published. Check the platform SQL setup.":"Your post has been published.";if(!error){e.currentTarget.reset();loadCommunityFeed();}});
+  $("postForm")?.addEventListener("submit", async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const content = $("postContent")?.value.trim() || "";
+    const status = $("postMessage");
+    const button = form.querySelector('button[type="submit"]');
+    if (!authClient || !currentUserId) {
+      if (status) status.textContent = "Please sign in before publishing a post.";
+      return;
+    }
+    if (!content) {
+      if (status) status.textContent = "Write something before publishing.";
+      return;
+    }
+    if (button) button.disabled = true;
+    if (status) status.textContent = "Publishing your post…";
+    try {
+      const { error } = await authClient.from("community_posts").insert({
+        author_id: currentUserId,
+        content
+      });
+      if (error) {
+        console.error("KILLZEMPIRE post insert failed:", error);
+        if (status) status.textContent = `Post was not published: ${error.message || "Database request failed."}`;
+        return;
+      }
+      form.reset();
+      const loaded = await loadCommunityFeed();
+      if (status) status.textContent = loaded
+        ? "Your post was saved and is now displayed in the feed."
+        : "Your post was saved, but the feed could not refresh. Refresh the page; if it remains missing, contact support.";
+    } catch (error) {
+      console.error("KILLZEMPIRE post publishing unexpected error:", error);
+      if (status) status.textContent = "An unexpected error prevented publishing. Please try again.";
+    } finally {
+      if (button) button.disabled = false;
+    }
+  });
   $("tvForm")?.addEventListener("submit",async e=>{e.preventDefault();const payload={author_id:currentUserId,title:$("tvTitle").value.trim(),video_url:$("tvUrl").value.trim(),caption:$("tvCaption").value.trim()};const button=e.currentTarget.querySelector("button");button.disabled=true;const {error}=await authClient.from("tv_videos").insert(payload);button.disabled=false;$("tvMessage").textContent=error?"Video link could not be shared. Check the platform SQL setup.":"Your video link has been shared.";if(!error){e.currentTarget.reset();loadTVFeed();}});
   $("listingForm")?.addEventListener("submit",async e=>{e.preventDefault();const payload={seller_id:currentUserId,title:$("listingTitle").value.trim(),price_text:$("listingPrice").value.trim(),description:$("listingDescription").value.trim()};const button=e.currentTarget.querySelector("button");button.disabled=true;const {error}=await authClient.from("marketplace_listings").insert(payload);button.disabled=false;$("listingMessage").textContent=error?"Listing could not be published. Check the platform SQL setup.":"Your listing is now published.";if(!error){e.currentTarget.reset();loadMarketplace();}});
   $("supportForm")?.addEventListener("submit",async e=>{e.preventDefault();const payload={user_id:currentUserId,subject:$("supportSubject").value.trim(),message:$("supportBody").value.trim()};const button=e.currentTarget.querySelector("button");button.disabled=true;const {error}=await authClient.from("support_requests").insert(payload);button.disabled=false;$("supportMessage").textContent=error?"Your support request could not be sent. Please try again later.":"Your support request has been submitted.";if(!error)e.currentTarget.reset();});
