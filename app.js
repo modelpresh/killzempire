@@ -50,31 +50,134 @@ searchForm?.addEventListener("submit", event => {
 });
 
 
-// KILLZEMPIRE: verify the public Supabase database connection.
-(async function connectKillzEmpireDatabase() {
-  const status = document.getElementById("backendStatus");
-  try {
-    if (!window.supabase || !window.KILLZEMPIRE_SUPABASE_URL || !window.KILLZEMPIRE_SUPABASE_PUBLISHABLE_KEY) {
-      throw new Error("Supabase client or public configuration did not load.");
-    }
-    const client = window.supabase.createClient(
-      window.KILLZEMPIRE_SUPABASE_URL,
-      window.KILLZEMPIRE_SUPABASE_PUBLISHABLE_KEY
-    );
-    const { data, error } = await client
-      .from("departments")
-      .select("name, slug, description, sort_order")
-      .eq("is_active", true)
-      .order("sort_order", { ascending: true });
-    if (error) throw error;
-    if (!Array.isArray(data) || data.length !== 9) {
-      throw new Error("The database responded, but the expected nine active departments were not returned.");
-    }
-    if (status) status.textContent = "Database connected · 9 departments loaded";
-    document.documentElement.dataset.databaseConnection = "connected";
-  } catch (error) {
-    console.error("KILLZEMPIRE database connection:", error);
-    if (status) status.textContent = "Database connection not confirmed — retry after checking internet";
-    document.documentElement.dataset.databaseConnection = "not-confirmed";
+// KILLZEMPIRE: initialize the public Supabase client and member authentication.
+(function initializeKillzEmpire() {
+  const message = document.getElementById("authMessage");
+  const signupForm = document.getElementById("signupForm");
+  const loginForm = document.getElementById("loginForm");
+  const signedInPanel = document.getElementById("memberSignedIn");
+  const welcome = document.getElementById("memberWelcome");
+  const signupTab = document.getElementById("showSignup");
+  const loginTab = document.getElementById("showLogin");
+  const signOutButton = document.getElementById("signOutButton");
+  let authClient = null;
+
+  function setMessage(text, isError = false) {
+    if (!message) return;
+    message.textContent = text;
+    message.classList.toggle("error", isError);
   }
+  function showTab(mode) {
+    const signup = mode === "signup";
+    if (signupForm) signupForm.hidden = !signup;
+    if (loginForm) loginForm.hidden = signup;
+    signupTab?.classList.toggle("active", signup);
+    loginTab?.classList.toggle("active", !signup);
+    signupTab?.setAttribute("aria-pressed", String(signup));
+    loginTab?.setAttribute("aria-pressed", String(!signup));
+    setMessage(signup ? "Create an account with your email address." : "Sign in with your registered email and password.");
+  }
+  function renderSession(session) {
+    const user = session?.user;
+    const isSignedIn = Boolean(user);
+    if (isSignedIn) {
+      if (signupForm) signupForm.hidden = true;
+      if (loginForm) loginForm.hidden = true;
+    }
+    if (signedInPanel) signedInPanel.hidden = !isSignedIn;
+    if (signupTab) signupTab.disabled = isSignedIn;
+    if (loginTab) loginTab.disabled = isSignedIn;
+    if (welcome && user) welcome.textContent = `You are signed in as ${user.user_metadata?.full_name || user.email || "KILLZEMPIRE member"}.`;
+    if (isSignedIn) setMessage("You are securely signed in.");
+  }
+
+  signupTab?.addEventListener("click", () => showTab("signup"));
+  loginTab?.addEventListener("click", () => showTab("login"));
+
+  try {
+    if (!window.supabase?.createClient || !window.KILLZEMPIRE_SUPABASE_URL || !window.KILLZEMPIRE_SUPABASE_PUBLISHABLE_KEY) {
+      throw new Error("The account service could not load. Please refresh and try again.");
+    }
+    authClient = window.supabase.createClient(
+      window.KILLZEMPIRE_SUPABASE_URL,
+      window.KILLZEMPIRE_SUPABASE_PUBLISHABLE_KEY,
+      { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
+    );
+    // Quiet read-only connectivity check: no database diagnostics are shown to visitors.
+    authClient.from("departments").select("slug").eq("is_active", true).then(({ error }) => {
+      if (error) console.warn("KILLZEMPIRE content connection check needs attention.");
+    });
+    authClient.auth.getSession().then(({ data, error }) => {
+      if (error) console.warn("Could not retrieve the current member session.");
+      renderSession(data?.session || null);
+    });
+    authClient.auth.onAuthStateChange((_event, session) => renderSession(session));
+  } catch (error) {
+    console.error("KILLZEMPIRE account initialization:", error);
+    setMessage("Member accounts are temporarily unavailable. Please try again later.", true);
+  }
+
+  signupForm?.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!authClient) return setMessage("Member accounts are temporarily unavailable. Please try again later.", true);
+    const fullName = document.getElementById("signupName").value.trim();
+    const email = document.getElementById("signupEmail").value.trim();
+    const password = document.getElementById("signupPassword").value;
+    if (fullName.length < 2) return setMessage("Please enter your full name.", true);
+    const submit = signupForm.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    setMessage("Creating your account…");
+    try {
+      const { data, error } = await authClient.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { full_name: fullName },
+          emailRedirectTo: window.location.origin
+        }
+      });
+      if (error) throw error;
+      if (data.session) {
+        setMessage("Your account has been created and you are signed in.");
+      } else {
+        setMessage("Account request received. Check your email for the confirmation link before signing in.");
+      }
+      signupForm.reset();
+    } catch (error) {
+      setMessage(error.message || "We could not create your account. Please try again.", true);
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  loginForm?.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!authClient) return setMessage("Member accounts are temporarily unavailable. Please try again later.", true);
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+    const submit = loginForm.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    setMessage("Signing you in…");
+    try {
+      const { error } = await authClient.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      loginForm.reset();
+    } catch (error) {
+      setMessage(error.message || "We could not sign you in. Check your details and try again.", true);
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  signOutButton?.addEventListener("click", async () => {
+    if (!authClient) return;
+    signOutButton.disabled = true;
+    const { error } = await authClient.auth.signOut();
+    signOutButton.disabled = false;
+    if (error) setMessage(error.message || "Sign out did not complete. Please try again.", true);
+    else {
+      showTab("signup");
+      setMessage("You have signed out.");
+    }
+  });
 })();

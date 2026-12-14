@@ -18,7 +18,7 @@
     <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
     <nav class="main-nav" id="mainNav">
       <a href="#departments">Departments</a><a href="#departmentDetails">Explore</a>
-      <a href="#supportOptions">Support</a><a href="#connect">Connect</a>
+      <a href="#supportOptions">Support</a><a href="#connect">Connect</a><a href="#memberAccess">Member access</a>
     </nav>
   </header>
 
@@ -97,6 +97,38 @@
       </div>
     </section>
 
+    <section class="section member-access" id="memberAccess">
+      <div class="section-heading"><div><span class="eyebrow blue">KILLZEMPIRE MEMBERS</span><h2>Join the community</h2><p>Create a member account or sign in to continue. Use an email address you can access.</p></div></div>
+      <div class="member-access-panel">
+        <div class="auth-tabs" role="group" aria-label="Choose account action">
+          <button class="auth-tab active" id="showSignup" type="button" aria-pressed="true">Create account</button>
+          <button class="auth-tab" id="showLogin" type="button" aria-pressed="false">Sign in</button>
+        </div>
+        <form id="signupForm" class="auth-form">
+          <label for="signupName">Full name</label>
+          <input id="signupName" name="fullName" type="text" autocomplete="name" minlength="2" maxlength="80" required placeholder="Enter your full name">
+          <label for="signupEmail">Email address</label>
+          <input id="signupEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+          <label for="signupPassword">Password</label>
+          <input id="signupPassword" name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters">
+          <button class="btn btn-primary" type="submit">Create my account</button>
+        </form>
+        <form id="loginForm" class="auth-form" hidden>
+          <label for="loginEmail">Email address</label>
+          <input id="loginEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password">
+          <button class="btn btn-primary" type="submit">Sign in</button>
+        </form>
+        <div id="memberSignedIn" class="member-signed-in" hidden>
+          <p id="memberWelcome"></p>
+          <button class="btn btn-primary" id="signOutButton" type="button">Sign out</button>
+        </div>
+        <p class="auth-message" id="authMessage" role="status" aria-live="polite">Your account will be protected by Supabase authentication.</p>
+        <p class="auth-footnote">Never share your password. KILLZEMPIRE will not ask you to send it by message.</p>
+      </div>
+    </section>
+
     <section class="connect-section" id="connect">
       <div><span class="eyebrow">KILLZEMPIRE CONNECT</span><h2>Connections create possibilities.</h2><p>A professional community where members can build profiles, share updates, follow people, discover opportunities and develop meaningful relationships.</p><div class="connect-tags"><span>Member profiles</span><span>Posts &amp; discussions</span><span>Following</span><span>Private messaging</span><span>Communities</span></div></div>
       <div class="connect-panel"><div class="avatar-row"><span class="avatar">K</span><span class="avatar alt">E</span><span class="avatar third">+</span></div><h3>Your professional community.</h3><p>Registration, member accounts and messaging require backend and security setup.</p><span class="status status-dark">Design preview — no accounts yet</span></div>
@@ -112,7 +144,7 @@
     <div class="footer-brand"><a class="brand brand-footer" href="#home"><span class="brand-mark">K</span><span><strong>KILLZEMPIRE</strong><small>Information. Opportunity. Empowerment.</small></span></a><p>Your digital home for information, opportunity, business and community.</p></div>
     <div><strong>Explore</strong><a href="#departments">Departments</a><a href="#supportOptions">Support options</a><a href="#connect">KillzEmpire Connect</a></div>
     <div><strong>Support</strong><a href="#supportOptions">Email support</a><a href="#supportOptions">Live chat</a><a href="#enquiries">Contact information</a></div>
-    <div><strong>Project status</strong><span>Website foundation preview</span><span id="backendStatus" aria-live="polite">Checking database connection…</span><span>Support integrations pending</span></div>
+    <div><strong>Platform information</strong><span>Website foundation</span><span>Member accounts</span><span>Support integrations pending</span></div>
     <div class="copyright">© <span id="year"></span> KILLZEMPIRE. Information. Opportunity. Empowerment.</div>
   </footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
