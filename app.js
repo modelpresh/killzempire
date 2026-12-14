@@ -65,7 +65,14 @@ searchForm?.addEventListener("submit", event => {
   const dashboardAvatar = document.getElementById("dashboardAvatar");
   const composerAvatar = document.getElementById("composerAvatar");
   const dashboardSignOut = document.getElementById("dashboardSignOut");
+  const adminDashboard = document.getElementById("adminDashboard");
+  const adminMemberList = document.getElementById("adminMemberList");
+  const announcementForm = document.getElementById("announcementForm");
+  const adminMessage = document.getElementById("adminMessage");
+  const announcementList = document.getElementById("announcementList");
+  const memberAnnouncements = document.getElementById("memberAnnouncements");
   let authClient = null;
+  let currentUserId = null;
 
   function setMessage(text, isError = false) {
     if (!message) return;
@@ -82,8 +89,57 @@ searchForm?.addEventListener("submit", event => {
     loginTab?.setAttribute("aria-pressed", String(!signup));
     setMessage(signup ? "Create an account with your email address." : "Sign in with your registered email and password.");
   }
+  function setAdminMessage(text, isError = false) {
+    if (!adminMessage) return;
+    adminMessage.textContent = text;
+    adminMessage.classList.toggle("error", isError);
+  }
+
+  async function loadMemberAnnouncements() {
+    if (!authClient || !announcementList) return;
+    const { data, error } = await authClient.from("platform_announcements")
+      .select("id,title,body,created_at").eq("is_published", true)
+      .order("created_at", { ascending: false }).limit(10);
+    if (error) { announcementList.textContent = "Announcements are not available yet."; return; }
+    announcementList.replaceChildren();
+    if (!data?.length) { announcementList.textContent = "No announcements yet."; return; }
+    data.forEach(item => {
+      const article = document.createElement("article"); article.className = "announcement-item";
+      const title = document.createElement("h4"); title.textContent = item.title;
+      const body = document.createElement("p"); body.textContent = item.body;
+      const date = document.createElement("small"); date.textContent = new Date(item.created_at).toLocaleDateString();
+      article.append(title, body, date); announcementList.append(article);
+    });
+    if (memberAnnouncements) memberAnnouncements.hidden = false;
+  }
+
+  async function loadAdminDashboard() {
+    if (!authClient || !currentUserId || !adminDashboard) return;
+    const { data: role, error } = await authClient.from("admin_roles")
+      .select("role").eq("user_id", currentUserId).maybeSingle();
+    const allowed = !error && Boolean(role && ["admin", "moderator"].includes(role.role));
+    adminDashboard.hidden = !allowed;
+    if (!allowed) return;
+
+    const { data: profiles, error: profileError } = await authClient.from("profiles")
+      .select("id,display_name,avatar_url,bio,created_at").order("created_at", { ascending: false }).limit(100);
+    if (adminMemberList) {
+      adminMemberList.replaceChildren();
+      if (profileError) adminMemberList.textContent = "Member records could not be loaded. Check the admin SQL setup and profile permissions.";
+      else if (!profiles?.length) adminMemberList.textContent = "No member profiles have been created yet.";
+      else profiles.forEach(profile => {
+        const row = document.createElement("div"); row.className = "admin-member-row";
+        const name = document.createElement("strong"); name.textContent = profile.display_name || "KILLZEMPIRE member";
+        const date = document.createElement("small"); date.textContent = profile.created_at ? new Date(profile.created_at).toLocaleDateString() : "Date unavailable";
+        row.append(name, date); adminMemberList.append(row);
+      });
+    }
+    await loadMemberAnnouncements();
+  }
+
   function renderSession(session) {
     const user = session?.user;
+    currentUserId = user?.id || null;
     const isSignedIn = Boolean(user);
     if (isSignedIn) {
       if (signupForm) signupForm.hidden = true;
@@ -102,6 +158,11 @@ searchForm?.addEventListener("submit", event => {
     if (isSignedIn) {
       setMessage("You are securely signed in. Your member dashboard is ready; community tools are being added in stages.");
       dashboard?.scrollIntoView({ behavior: "smooth", block: "start" });
+      loadMemberAnnouncements();
+      loadAdminDashboard();
+    } else {
+      if (adminDashboard) adminDashboard.hidden = true;
+      if (memberAnnouncements) memberAnnouncements.hidden = true;
     }
   }
 
@@ -181,6 +242,23 @@ searchForm?.addEventListener("submit", event => {
     } finally {
       submit.disabled = false;
     }
+  });
+
+  announcementForm?.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!authClient || !currentUserId) return setAdminMessage("Please sign in again.", true);
+    const title = document.getElementById("announcementTitle").value.trim();
+    const body = document.getElementById("announcementBody").value.trim();
+    const isPublished = document.getElementById("announcementPublish").checked;
+    const submit = announcementForm.querySelector('button[type="submit"]');
+    submit.disabled = true; setAdminMessage("Saving announcement…");
+    const { error } = await authClient.from("platform_announcements").insert({
+      title, body, is_published: isPublished, created_by: currentUserId
+    });
+    submit.disabled = false;
+    if (error) return setAdminMessage(error.message || "Announcement could not be saved.", true);
+    announcementForm.reset(); setAdminMessage("Announcement saved.");
+    if (isPublished) await loadMemberAnnouncements();
   });
 
   async function signOutMember(button) {

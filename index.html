@@ -168,6 +168,10 @@
             <div class="feed-composer"><div class="composer-avatar" id="composerAvatar">K</div><div class="composer-content"><div class="composer-input">What would you like to share with the community?</div><div class="composer-actions"><span>▧ Photo</span><span>▷ Video</span><span>☷ Discussion</span><button type="button" disabled>Post</button></div></div></div>
             <article class="feed-placeholder"><div class="placeholder-icon">◎</div><h4>Your community starts here</h4><p>Member posts, photos, discussions, likes and comments will appear in this space when the community feed is connected.</p><span class="status">Feed features are not active yet</span></article>
           </section>
+        <section class="member-announcements" id="memberAnnouncements" aria-live="polite" hidden>
+          <div class="feed-heading"><div><span class="eyebrow blue">PLATFORM UPDATES</span><h3>Announcements</h3></div></div>
+          <div id="announcementList"><p class="muted">No announcements yet.</p></div>
+        </section>
         </div>
 
         <aside class="dashboard-right">
@@ -175,6 +179,14 @@
           <section class="side-widget"><h3>Messages &amp; notifications</h3><div class="widget-empty"><span>✉</span><strong>Stay connected</strong><p>Private messages, alerts and activity notifications will be added in the next development stages.</p></div></section>
           <section class="side-widget privacy-widget"><h3>Account &amp; privacy</h3><p>Your account is signed in. Presence controls and profile settings are planned for a later update.</p></section>
         </aside>
+      </div>
+    </section>
+
+    <section class="admin-dashboard" id="adminDashboard" hidden aria-label="KILLZEMPIRE administration">
+      <div class="admin-heading"><div><span class="eyebrow blue">RESTRICTED AREA</span><h2>Administration</h2><p>Administrative tools are available only to accounts assigned an authorised role in Supabase.</p></div><span class="admin-secure">Secure admin access</span></div>
+      <div class="admin-grid">
+        <section class="admin-card"><h3>Member directory</h3><p>Member profile records available in the database.</p><div id="adminMemberList" class="admin-list"><p>Loading member records…</p></div></section>
+        <section class="admin-card"><h3>Publish an announcement</h3><p>Share an update with signed-in members.</p><form id="announcementForm" class="admin-form"><label for="announcementTitle">Announcement title</label><input id="announcementTitle" maxlength="140" required><label for="announcementBody">Message</label><textarea id="announcementBody" rows="5" maxlength="5000" required></textarea><label class="publish-toggle"><input id="announcementPublish" type="checkbox"> Publish immediately</label><button class="btn btn-primary" type="submit">Save announcement</button><p id="adminMessage" class="auth-message" role="status"></p></form></section>
       </div>
     </section>
 
