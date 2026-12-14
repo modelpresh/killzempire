@@ -73,7 +73,36 @@ searchForm?.addEventListener("submit", event => {
   const memberAnnouncements = document.getElementById("memberAnnouncements");
   let authClient = null;
   let currentUserId = null;
+  let pendingVerificationEmail = "";
+  let resendTimer = null;
+  const verificationModal = document.getElementById("verificationModal");
+  const verificationEmail = document.getElementById("verificationEmail");
+  const verificationForm = document.getElementById("verificationForm");
+  const verificationMessage = document.getElementById("verificationMessage");
+  const resendButton = document.getElementById("resendVerification");
+  const resendCountdown = document.getElementById("resendCountdown");
+  const verificationCode = document.getElementById("verificationCode");
 
+  function startResendCountdown(seconds = 45) {
+    let remaining = seconds;
+    if (resendButton) resendButton.disabled = true;
+    if (resendCountdown) resendCountdown.textContent = `You can request another code in ${remaining}s.`;
+    if (resendTimer) clearInterval(resendTimer);
+    resendTimer = setInterval(() => {
+      remaining -= 1;
+      if (resendCountdown) resendCountdown.textContent = remaining > 0 ? `You can request another code in ${remaining}s.` : "You can request a new code.";
+      if (remaining <= 0) { clearInterval(resendTimer); resendTimer = null; if (resendButton) resendButton.disabled = false; }
+    }, 1000);
+  }
+  function openVerification(email) {
+    pendingVerificationEmail = email;
+    if (verificationEmail) verificationEmail.textContent = email;
+    if (verificationMessage) { verificationMessage.textContent = "Enter the six-digit code from your email."; verificationMessage.classList.remove("error"); }
+    if (verificationModal) verificationModal.hidden = false;
+    if (verificationCode) { verificationCode.value = ""; setTimeout(() => verificationCode.focus(), 50); }
+    startResendCountdown();
+  }
+  function closeVerification() { if (verificationModal) verificationModal.hidden = true; }
   function setMessage(text, isError = false) {
     if (!message) return;
     message.textContent = text;
@@ -87,7 +116,7 @@ searchForm?.addEventListener("submit", event => {
     loginTab?.classList.toggle("active", !signup);
     signupTab?.setAttribute("aria-pressed", String(signup));
     loginTab?.setAttribute("aria-pressed", String(!signup));
-    setMessage(signup ? "Create an account with your email address." : "Sign in with your registered email and password.");
+    setMessage(signup ? "Create your KILLZEMPIRE account." : "Welcome back. Sign in to continue.");
   }
   function setAdminMessage(text, isError = false) {
     if (!adminMessage) return;
@@ -160,6 +189,7 @@ searchForm?.addEventListener("submit", event => {
       dashboard?.scrollIntoView({ behavior: "smooth", block: "start" });
       loadMemberAnnouncements();
       loadAdminDashboard();
+      loadCommunityFeed(); loadTVFeed(); loadMarketplace(); loadMemberDirectory();
     } else {
       if (adminDashboard) adminDashboard.hidden = true;
       if (memberAnnouncements) memberAnnouncements.hidden = true;
@@ -168,6 +198,28 @@ searchForm?.addEventListener("submit", event => {
 
   signupTab?.addEventListener("click", () => showTab("signup"));
   loginTab?.addEventListener("click", () => showTab("login"));
+  document.querySelectorAll("[data-auth-switch]").forEach(button => button.addEventListener("click", () => showTab(button.dataset.authSwitch)));
+  document.getElementById("closeVerification")?.addEventListener("click", closeVerification);
+  verificationModal?.addEventListener("click", event => { if (event.target === verificationModal) closeVerification(); });
+  verificationForm?.addEventListener("submit", async event => {
+    event.preventDefault();
+    const token = verificationCode?.value.trim() || "";
+    if (!/^\d{6}$/.test(token)) { verificationMessage.textContent = "Enter the six-digit code from your email."; verificationMessage.classList.add("error"); return; }
+    const submit = verificationForm.querySelector('button[type="submit"]'); submit.disabled = true;
+    verificationMessage.textContent = "Verifying your email…"; verificationMessage.classList.remove("error");
+    const { data, error } = await authClient.auth.verifyOtp({ email: pendingVerificationEmail, token, type: "signup" });
+    submit.disabled = false;
+    if (error) { verificationMessage.textContent = error.message || "That code could not be verified. Check it and try again."; verificationMessage.classList.add("error"); return; }
+    if (data?.session) { closeVerification(); renderSession(data.session); }
+    else { verificationMessage.textContent = "Email verified. You can now sign in."; }
+  });
+  resendButton?.addEventListener("click", async () => {
+    if (!pendingVerificationEmail) return;
+    resendButton.disabled = true; verificationMessage.textContent = "Requesting a new code…";
+    const { error } = await authClient.auth.resend({ type: "signup", email: pendingVerificationEmail });
+    if (error) { verificationMessage.textContent = error.message || "A new code could not be sent."; verificationMessage.classList.add("error"); resendButton.disabled = false; return; }
+    verificationMessage.textContent = "A new code has been sent. Check your inbox."; verificationMessage.classList.remove("error"); startResendCountdown();
+  });
 
   try {
     if (!window.supabase?.createClient || !window.KILLZEMPIRE_SUPABASE_URL || !window.KILLZEMPIRE_SUPABASE_PUBLISHABLE_KEY) {
@@ -215,7 +267,8 @@ searchForm?.addEventListener("submit", event => {
       if (data.session) {
         setMessage("Your account has been created and you are signed in.");
       } else {
-        setMessage("Account request received. Check your email for the confirmation link before signing in.");
+        openVerification(email);
+        setMessage("We sent a verification code. Check your inbox.");
       }
       signupForm.reset();
     } catch (error) {
@@ -244,6 +297,33 @@ searchForm?.addEventListener("submit", event => {
     }
   });
 
+  // Member content modules. Each table is protected by RLS in platform-setup.sql.
+  const $ = id => document.getElementById(id);
+  const safeText = (tag, text, className) => { const node = document.createElement(tag); node.textContent = text || ""; if (className) node.className = className; return node; };
+  async function loadCommunityFeed() {
+    if (!authClient || !$("communityFeed")) return;
+    const { data, error } = await authClient.from("community_posts").select("id,author_id,content,created_at").order("created_at", { ascending: false }).limit(40);
+    const target = $("communityFeed"); target.replaceChildren();
+    if (error) { target.append(safeText("p", "Community feed is unavailable. Run the platform setup SQL and refresh.", "muted")); return; }
+    if (!data?.length) { target.append(safeText("p", "No posts yet. Be the first to share an update.", "muted")); return; }
+    data.forEach(post => { const card=safeText("article", "", "content-card"); const body=safeText("p", post.content); const meta=safeText("small", new Date(post.created_at).toLocaleString(), "muted"); card.append(body,meta); target.append(card); });
+  }
+  async function loadTVFeed() {
+    if (!authClient || !$("tvFeed")) return; const { data,error }=await authClient.from("tv_videos").select("id,title,video_url,caption,created_at").eq("is_published",true).order("created_at",{ascending:false}).limit(30); const target=$("tvFeed"); target.replaceChildren();
+    if(error){target.append(safeText("p","Video feed is not available until the platform setup SQL is run.","muted"));return;} if(!data?.length){target.append(safeText("p","No videos shared yet.","muted"));return;}
+    data.forEach(item=>{const card=safeText("article","","content-card");card.append(safeText("h4",item.title));if(item.caption)card.append(safeText("p",item.caption));const link=document.createElement("a");link.href=item.video_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Watch video";card.append(link,safeText("small",new Date(item.created_at).toLocaleDateString(),"muted"));target.append(card);});
+  }
+  async function loadMarketplace() {
+    if(!authClient||!( $("marketplaceFeed")))return; const {data,error}=await authClient.from("marketplace_listings").select("id,title,description,price_text,created_at").eq("status","active").order("created_at",{ascending:false}).limit(40);const target=$("marketplaceFeed");target.replaceChildren();
+    if(error){target.append(safeText("p","Marketplace is not available until the platform setup SQL is run.","muted"));return;}if(!data?.length){target.append(safeText("p","No active listings yet.","muted"));return;}data.forEach(item=>{const card=safeText("article","","content-card");card.append(safeText("h4",item.title),safeText("p",item.description));if(item.price_text)card.append(safeText("strong",item.price_text));card.append(safeText("small",new Date(item.created_at).toLocaleDateString(),"muted"));target.append(card);});
+  }
+  async function loadMemberDirectory() {
+    if(!authClient||!$("memberDirectory"))return; const {data,error}=await authClient.from("profiles").select("id,display_name,bio").neq("id",currentUserId).limit(20);const target=$("memberDirectory");target.replaceChildren();if(error){target.append(safeText("p","Member directory is unavailable. Check profile read policies.","muted"));return;}if(!data?.length){target.append(safeText("p","No other member profiles to show yet.","muted"));return;}data.forEach(p=>{const row=safeText("div","","directory-row");row.append(safeText("strong",p.display_name||"KILLZEMPIRE member"),safeText("small",p.bio||"Community member"));target.append(row);});
+  }
+  $("postForm")?.addEventListener("submit",async e=>{e.preventDefault();const content=$("postContent").value.trim();if(!content||!currentUserId)return;const button=e.currentTarget.querySelector("button");button.disabled=true;const {error}=await authClient.from("community_posts").insert({author_id:currentUserId,content});button.disabled=false;$("postMessage").textContent=error?"Post could not be published. Check the platform SQL setup.":"Your post has been published.";if(!error){e.currentTarget.reset();loadCommunityFeed();}});
+  $("tvForm")?.addEventListener("submit",async e=>{e.preventDefault();const payload={author_id:currentUserId,title:$("tvTitle").value.trim(),video_url:$("tvUrl").value.trim(),caption:$("tvCaption").value.trim()};const button=e.currentTarget.querySelector("button");button.disabled=true;const {error}=await authClient.from("tv_videos").insert(payload);button.disabled=false;$("tvMessage").textContent=error?"Video link could not be shared. Check the platform SQL setup.":"Your video link has been shared.";if(!error){e.currentTarget.reset();loadTVFeed();}});
+  $("listingForm")?.addEventListener("submit",async e=>{e.preventDefault();const payload={seller_id:currentUserId,title:$("listingTitle").value.trim(),price_text:$("listingPrice").value.trim(),description:$("listingDescription").value.trim()};const button=e.currentTarget.querySelector("button");button.disabled=true;const {error}=await authClient.from("marketplace_listings").insert(payload);button.disabled=false;$("listingMessage").textContent=error?"Listing could not be published. Check the platform SQL setup.":"Your listing is now published.";if(!error){e.currentTarget.reset();loadMarketplace();}});
+  $("supportForm")?.addEventListener("submit",async e=>{e.preventDefault();const payload={user_id:currentUserId,subject:$("supportSubject").value.trim(),message:$("supportBody").value.trim()};const button=e.currentTarget.querySelector("button");button.disabled=true;const {error}=await authClient.from("support_requests").insert(payload);button.disabled=false;$("supportMessage").textContent=error?"Your support request could not be sent. Please try again later.":"Your support request has been submitted.";if(!error)e.currentTarget.reset();});
   announcementForm?.addEventListener("submit", async event => {
     event.preventDefault();
     if (!authClient || !currentUserId) return setAdminMessage("Please sign in again.", true);

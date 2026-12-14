@@ -100,10 +100,7 @@
     <section class="section member-access" id="memberAccess">
       <div class="section-heading"><div><span class="eyebrow blue">KILLZEMPIRE MEMBERS</span><h2>Join the community</h2><p>Create a member account or sign in to continue. Use an email address you can access.</p></div></div>
       <div class="member-access-panel">
-        <div class="auth-tabs" role="group" aria-label="Choose account action">
-          <button class="auth-tab active" id="showSignup" type="button" aria-pressed="true">Create account</button>
-          <button class="auth-tab" id="showLogin" type="button" aria-pressed="false">Sign in</button>
-        </div>
+        <div class="auth-switch" role="group" aria-label="Choose account action"><button class="auth-tab active" id="showSignup" type="button" aria-pressed="true">Create account</button><button class="auth-tab" id="showLogin" type="button" aria-pressed="false">Sign in</button></div>
         <form id="signupForm" class="auth-form">
           <label for="signupName">Full name</label>
           <input id="signupName" name="fullName" type="text" autocomplete="name" minlength="2" maxlength="80" required placeholder="Enter your full name">
@@ -112,6 +109,7 @@
           <label for="signupPassword">Password</label>
           <input id="signupPassword" name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters">
           <button class="btn btn-primary" type="submit">Create my account</button>
+          <p class="auth-switch-note">Already a member? <button type="button" class="text-action" data-auth-switch="login">Sign in</button></p>
         </form>
         <form id="loginForm" class="auth-form" hidden>
           <label for="loginEmail">Email address</label>
@@ -119,6 +117,7 @@
           <label for="loginPassword">Password</label>
           <input id="loginPassword" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password">
           <button class="btn btn-primary" type="submit">Sign in</button>
+          <p class="auth-switch-note">New to KILLZEMPIRE? <button type="button" class="text-action" data-auth-switch="signup">Create an account</button></p>
         </form>
         <div id="memberSignedIn" class="member-signed-in" hidden>
           <p id="memberWelcome"></p>
@@ -129,56 +128,69 @@
       </div>
     </section>
 
+
+    <div class="verification-overlay" id="verificationModal" hidden role="dialog" aria-modal="true" aria-labelledby="verificationTitle">
+      <div class="verification-card">
+        <button class="modal-close" id="closeVerification" type="button" aria-label="Close verification">×</button>
+        <div class="verification-icon">✉</div>
+        <span class="eyebrow blue">KILLZEMPIRE ACCOUNT SECURITY</span>
+        <h2 id="verificationTitle">Check your email</h2>
+        <p id="verificationDescription">We sent a six-digit verification code to your email address. Enter it below to activate your account.</p>
+        <strong class="verification-email" id="verificationEmail"></strong>
+        <form id="verificationForm" class="verification-form">
+          <label for="verificationCode">Six-digit verification code</label>
+          <input id="verificationCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" minlength="6" placeholder="000000" required>
+          <button class="btn btn-primary" type="submit">Verify email</button>
+        </form>
+        <p id="verificationMessage" class="auth-message" role="status" aria-live="polite"></p>
+        <div class="verification-resend"><span id="resendCountdown">You can request another code shortly.</span><button id="resendVerification" class="text-action" type="button" disabled>Resend code</button></div>
+      </div>
+    </div>
+
     <section class="member-dashboard" id="memberDashboard" hidden aria-label="KILLZEMPIRE member dashboard">
       <div class="dashboard-topbar">
         <div><span class="eyebrow blue">MEMBER SPACE</span><h2>Your KILLZEMPIRE dashboard</h2><p>Welcome to your digital community. Your nine departments are gathered here for easy access.</p></div>
         <div class="dashboard-top-actions"><span class="dashboard-chip"><span class="status-dot"></span> Member account</span><button class="btn btn-outline-dark" id="dashboardSignOut" type="button">Sign out</button></div>
       </div>
-      <div class="dashboard-layout">
-        <aside class="dashboard-sidebar">
-          <div class="dashboard-profile"><div class="profile-avatar" id="dashboardAvatar">K</div><div><strong id="dashboardName">KILLZEMPIRE Member</strong><small>Member profile</small></div></div>
-          <h3>Explore departments</h3>
-          <nav class="department-nav" aria-label="All nine departments">
-            <a href="#departments"><span class="nav-icon nav-news">▤</span>News &amp; Updates</a>
-            <a href="#departments"><span class="nav-icon nav-jobs">▣</span>Jobs &amp; Careers</a>
-            <a href="#departments"><span class="nav-icon nav-scholarships">⌑</span>Scholarships</a>
-            <a href="#departments"><span class="nav-icon nav-tv">▷</span>KillzEmpire TV</a>
-            <a href="#departments"><span class="nav-icon nav-business">↗</span>Business &amp; Finance</a>
-            <a href="#departments"><span class="nav-icon nav-marketplace">◇</span>Marketplace</a>
-            <a href="#supportOptions"><span class="nav-icon nav-email">✉</span>Customer Support – Email</a>
-            <a href="#supportOptions"><span class="nav-icon nav-chat">◌</span>Online Support – Live Chat</a>
-            <a href="#connect"><span class="nav-icon nav-connect">◎</span>KillzEmpire Connect</a>
-          </nav>
-        </aside>
-
-        <div class="dashboard-main">
-          <div class="department-shortcuts" aria-label="Nine department shortcuts">
-            <a class="shortcut shortcut-news" href="#departments"><span>▤</span><strong>News</strong></a>
-            <a class="shortcut shortcut-jobs" href="#departments"><span>▣</span><strong>Jobs</strong></a>
-            <a class="shortcut shortcut-scholarships" href="#departments"><span>⌑</span><strong>Scholarships</strong></a>
-            <a class="shortcut shortcut-tv" href="#departments"><span>▷</span><strong>TV</strong></a>
-            <a class="shortcut shortcut-business" href="#departments"><span>↗</span><strong>Business</strong></a>
-            <a class="shortcut shortcut-marketplace" href="#departments"><span>◇</span><strong>Marketplace</strong></a>
-            <a class="shortcut shortcut-email" href="#supportOptions"><span>✉</span><strong>Email Support</strong></a>
-            <a class="shortcut shortcut-chat" href="#supportOptions"><span>◌</span><strong>Live Chat</strong></a>
-            <a class="shortcut shortcut-connect" href="#connect"><span>◎</span><strong>Connect</strong></a>
-          </div>
-          <section class="feed-panel">
-            <div class="feed-heading"><div><span class="eyebrow blue">YOUR COMMUNITY</span><h3>Community feed</h3></div><span class="coming-soon">Coming in the next stage</span></div>
-            <div class="feed-composer"><div class="composer-avatar" id="composerAvatar">K</div><div class="composer-content"><div class="composer-input">What would you like to share with the community?</div><div class="composer-actions"><span>▧ Photo</span><span>▷ Video</span><span>☷ Discussion</span><button type="button" disabled>Post</button></div></div></div>
-            <article class="feed-placeholder"><div class="placeholder-icon">◎</div><h4>Your community starts here</h4><p>Member posts, photos, discussions, likes and comments will appear in this space when the community feed is connected.</p><span class="status">Feed features are not active yet</span></article>
+      <div class="dashboard-brandbar">
+        <a class="dashboard-brand" href="#memberDashboard"><strong>KILLZEMPIRE</strong><small>INFORMATION. OPPORTUNITY. EMPOWERMENT.</small></a>
+        <div class="dashboard-profile-mini"><span class="profile-avatar" id="dashboardAvatar">K</span><strong id="dashboardName">KILLZEMPIRE Member</strong></div>
+      </div>
+      <nav class="department-shortcuts compact-department-nav" aria-label="KILLZEMPIRE departments">
+        <a class="shortcut shortcut-news" href="#deptNews"><span>▤</span><strong>News</strong></a>
+        <a class="shortcut shortcut-jobs" href="#deptJobs"><span>▣</span><strong>Jobs</strong></a>
+        <a class="shortcut shortcut-scholarships" href="#deptScholarships"><span>⌑</span><strong>Scholarships</strong></a>
+        <a class="shortcut shortcut-tv" href="#deptTV"><span>▷</span><strong>KillzEmpire TV</strong></a>
+        <a class="shortcut shortcut-business" href="#deptBusiness"><span>↗</span><strong>Business</strong></a>
+        <a class="shortcut shortcut-marketplace" href="#deptMarketplace"><span>◇</span><strong>Marketplace</strong></a>
+        <a class="shortcut shortcut-email" href="#deptEmail"><span>✉</span><strong>Email Support</strong></a>
+        <a class="shortcut shortcut-chat" href="#deptChat"><span>◌</span><strong>Live Chat</strong></a>
+        <a class="shortcut shortcut-connect" href="#deptConnect"><span>◎</span><strong>Connect</strong></a>
+      </nav>
+      <div class="workspace-grid">
+        <main class="workspace-main">
+          <section class="feed-panel" id="deptConnect">
+            <div class="feed-heading"><div><span class="eyebrow blue">KILLZEMPIRE CONNECT</span><h3>Community feed</h3></div><span class="coming-soon">Member posts</span></div>
+            <form id="postForm" class="feature-form"><label for="postContent">Share an update with the community</label><textarea id="postContent" rows="3" maxlength="3000" placeholder="What would you like to share?" required></textarea><button class="btn btn-primary" type="submit">Publish post</button><p id="postMessage" class="form-status" role="status"></p></form>
+            <div id="communityFeed" class="content-list"><p class="muted">Your community feed will appear here after the platform database setup.</p></div>
           </section>
-        <section class="member-announcements" id="memberAnnouncements" aria-live="polite" hidden>
-          <div class="feed-heading"><div><span class="eyebrow blue">PLATFORM UPDATES</span><h3>Announcements</h3></div></div>
-          <div id="announcementList"><p class="muted">No announcements yet.</p></div>
-        </section>
-        </div>
-
-        <aside class="dashboard-right">
-          <section class="side-widget"><h3>Connections</h3><div class="widget-empty"><span>♧</span><strong>Friends and people you may know</strong><p>Friend requests, suggestions and your friends list will appear here in a future update.</p></div></section>
-          <section class="side-widget"><h3>Messages &amp; notifications</h3><div class="widget-empty"><span>✉</span><strong>Stay connected</strong><p>Private messages, alerts and activity notifications will be added in the next development stages.</p></div></section>
-          <section class="side-widget privacy-widget"><h3>Account &amp; privacy</h3><p>Your account is signed in. Presence controls and profile settings are planned for a later update.</p></section>
-        </aside>
+          <section class="feature-panel" id="deptTV"><div class="feed-heading"><div><span class="eyebrow blue">VIDEO COMMUNITY</span><h3>KillzEmpire TV</h3></div></div>
+            <form id="tvForm" class="feature-form"><label for="tvTitle">Video title</label><input id="tvTitle" maxlength="140" required placeholder="Give your video a title"><label for="tvUrl">Video link</label><input id="tvUrl" type="url" required placeholder="Paste a public video URL (YouTube, Vimeo, etc.)"><label for="tvCaption">Caption</label><textarea id="tvCaption" rows="2" maxlength="1500" placeholder="Tell viewers about your video"></textarea><button class="btn btn-primary" type="submit">Share video link</button><p class="form-status" id="tvMessage" role="status">This first release shares public video links; direct video uploads require storage limits and moderation configuration.</p></form><div id="tvFeed" class="content-list"></div>
+          </section>
+          <section class="feature-panel" id="deptMarketplace"><div class="feed-heading"><div><span class="eyebrow blue">BUY &amp; SELL</span><h3>Marketplace</h3></div></div>
+            <form id="listingForm" class="feature-form"><label for="listingTitle">Product or service</label><input id="listingTitle" maxlength="140" required placeholder="What are you offering?"><label for="listingPrice">Price (optional)</label><input id="listingPrice" maxlength="40" placeholder="e.g. ₦25,000 or Negotiable"><label for="listingDescription">Description</label><textarea id="listingDescription" rows="3" maxlength="2000" required placeholder="Describe the item or service"></textarea><button class="btn btn-primary" type="submit">Publish listing</button><p id="listingMessage" class="form-status" role="status"></p></form><div id="marketplaceFeed" class="content-list"></div>
+          </section>
+          <section class="feature-panel" id="deptEmail"><div class="feed-heading"><div><span class="eyebrow blue">CUSTOMER SUPPORT – EMAIL</span><h3>Send a support request</h3></div></div>
+            <form id="supportForm" class="feature-form"><label for="supportSubject">Subject</label><input id="supportSubject" maxlength="140" required placeholder="How can we help?"><label for="supportBody">Message</label><textarea id="supportBody" rows="4" maxlength="3000" required placeholder="Describe your question or issue"></textarea><button class="btn btn-primary" type="submit">Send request</button><p id="supportMessage" class="form-status" role="status"></p></form>
+          </section>
+          <section class="feature-panel" id="deptChat"><div class="feed-heading"><div><span class="eyebrow blue">ONLINE SUPPORT – LIVE CHAT</span><h3>Live assistance</h3></div></div><p class="muted">Live chat requires a connected support provider and staffed agent inbox. The website will not pretend an agent is online until that service is configured.</p></section>
+          <section class="feature-panel" id="deptNews"><h3>News &amp; Updates</h3><p class="muted">The member navigation is ready. News publishing and editorial feeds need a content source and admin workflow.</p></section>
+          <section class="feature-panel" id="deptJobs"><h3>Jobs &amp; Careers</h3><p class="muted">Vacancy publishing and application links will be managed through the platform content workflow.</p></section>
+          <section class="feature-panel" id="deptScholarships"><h3>Scholarships &amp; Fellowships</h3><p class="muted">Scholarship information, eligibility, deadlines and official application links. KILLZEMPIRE does not award scholarships.</p></section>
+          <section class="feature-panel" id="deptBusiness"><h3>Business &amp; Finance</h3><p class="muted">Business resources and finance information will be published through the platform content workflow.</p></section>
+          <section class="member-announcements" id="memberAnnouncements" aria-live="polite" hidden><div class="feed-heading"><div><span class="eyebrow blue">PLATFORM UPDATES</span><h3>Announcements</h3></div></div><div id="announcementList"><p class="muted">No announcements yet.</p></div></section>
+        </main>
+        <aside class="workspace-aside"><section class="side-widget"><h3>Member directory</h3><p class="muted">Discover other members and follow their public profiles.</p><div id="memberDirectory" class="content-list"><p class="muted">Directory will load after database setup.</p></div></section><section class="side-widget"><h3>Account &amp; privacy</h3><p class="muted">Your profile and private account details are protected by Supabase row-level security. Presence, friends, private messaging and voice/video calling need additional realtime and abuse-prevention setup before launch.</p></section></aside>
       </div>
     </section>
 
