@@ -55,7 +55,7 @@
           <span class="dept-icon">⌑</span><h3>Scholarships &amp; Fellowships</h3><p>Get announcements, eligibility requirements, benefits, deadlines and official application links. KillzEmpire shares information; it does not award scholarships.</p><span class="card-link">Explore scholarships →</span>
         </a>
         <a class="dept-card dept-tv" href="#departmentDetails" data-department="tv" data-search="tv videos interviews tutorials educational entertainment creators">
-          <span class="dept-icon">▷</span><h3>KillzEmpire TV</h3><p>A community video feed where members can post, discover, watch and interact with videos.</p><span class="card-link">Watch content →</span>
+          <span class="dept-icon">♫</span><h3>KILLZEMPIRE Media</h3><p>Discover authorised music, podcasts, recordings, creator audio and images.</p><span class="card-link">Explore media →</span>
         </a>
         <a class="dept-card dept-business" href="#departmentDetails" data-department="business" data-search="business finance entrepreneurship opportunities financial resources">
           <span class="dept-icon">↗</span><h3>Business &amp; Finance</h3><p>Business insights, entrepreneurship, financial information and useful resources.</p><span class="card-link">Explore business →</span>
@@ -148,10 +148,6 @@
     </div>
 
     <section class="member-dashboard" id="memberDashboard" hidden aria-label="KILLZEMPIRE member dashboard">
-      <div class="dashboard-topbar">
-        <div><span class="eyebrow blue">MEMBER SPACE</span><h2>Your KILLZEMPIRE dashboard</h2><p>Welcome to your digital community. Your nine departments are gathered here for easy access.</p></div>
-        <div class="dashboard-top-actions"><span class="dashboard-chip"><span class="status-dot"></span> Member account</span><button class="btn btn-outline-dark" id="dashboardSignOut" type="button">Sign out</button></div>
-      </div>
       <div class="dashboard-brandbar">
         <a class="dashboard-brand" href="#memberDashboard"><strong>KILLZEMPIRE</strong><small>INFORMATION. OPPORTUNITY. EMPOWERMENT.</small></a>
         <div class="dashboard-profile-mini"><span class="profile-avatar" id="dashboardAvatar">K</span><strong id="dashboardName">KILLZEMPIRE Member</strong></div>
@@ -160,7 +156,7 @@
         <a class="shortcut shortcut-news" href="#deptNews"><span>▤</span><strong>News</strong></a>
         <a class="shortcut shortcut-jobs" href="#deptJobs"><span>▣</span><strong>Jobs</strong></a>
         <a class="shortcut shortcut-scholarships" href="#deptScholarships"><span>⌑</span><strong>Scholarships</strong></a>
-        <a class="shortcut shortcut-tv" href="#deptTV"><span>▷</span><strong>KillzEmpire TV</strong></a>
+        <a class="shortcut shortcut-tv" href="#deptMedia"><span>♫</span><strong>KILLZEMPIRE Media</strong></a>
         <a class="shortcut shortcut-business" href="#deptBusiness"><span>↗</span><strong>Business</strong></a>
         <a class="shortcut shortcut-marketplace" href="#deptMarketplace"><span>◇</span><strong>Marketplace</strong></a>
         <a class="shortcut shortcut-email" href="#deptEmail"><span>✉</span><strong>Email Support</strong></a>
@@ -170,13 +166,11 @@
       <div class="workspace-grid">
         <main class="workspace-main">
           <section class="feed-panel" id="deptConnect">
-            <div class="feed-heading"><div><span class="eyebrow blue">KILLZEMPIRE CONNECT</span><h3>Community feed</h3></div><span class="coming-soon">Member posts</span></div>
+            <div class="feed-heading"><div><span class="eyebrow blue">KILLZEMPIRE CONNECT</span><h3>Community feed</h3></div><button class="btn btn-outline-dark" id="refreshCommunityFeed" type="button">↻ Refresh feed</button></div>
             <form id="postForm" class="feature-form"><label for="postContent">Share an update with the community</label><textarea id="postContent" rows="3" maxlength="3000" placeholder="What would you like to share?" required></textarea><button class="btn btn-primary" type="submit">Publish post</button><p id="postMessage" class="form-status" role="status"></p></form>
             <div id="communityFeed" class="content-list"><p class="muted">Your community feed will appear here after the platform database setup.</p></div>
           </section>
-          <section class="feature-panel" id="deptTV"><div class="feed-heading"><div><span class="eyebrow blue">VIDEO COMMUNITY</span><h3>KillzEmpire TV</h3></div></div>
-            <form id="tvForm" class="feature-form"><label for="tvTitle">Video title</label><input id="tvTitle" maxlength="140" required placeholder="Give your video a title"><label for="tvUrl">Video link</label><input id="tvUrl" type="url" required placeholder="Paste a public video URL (YouTube, Vimeo, etc.)"><label for="tvCaption">Caption</label><textarea id="tvCaption" rows="2" maxlength="1500" placeholder="Tell viewers about your video"></textarea><button class="btn btn-primary" type="submit">Share video link</button><p class="form-status" id="tvMessage" role="status">This first release shares public video links; direct video uploads require storage limits and moderation configuration.</p></form><div id="tvFeed" class="content-list"></div>
-          </section>
+          <section class="feature-panel" id="deptMedia"><div class="feed-heading"><div><span class="eyebrow blue">KILLZEMPIRE MEDIA</span><h3>Audio, music &amp; images</h3></div></div><p class="muted">KILLZEMPIRE Media is for creator-owned or authorised music, podcasts, interviews, speeches, recordings and images. Audio streaming, downloads and image uploads will be enabled after secure media storage and copyright safeguards are configured. Video sharing is not part of KILLZEMPIRE Media.</p></section>
           <section class="feature-panel" id="deptMarketplace"><div class="feed-heading"><div><span class="eyebrow blue">BUY &amp; SELL</span><h3>Marketplace</h3></div></div>
             <form id="listingForm" class="feature-form"><label for="listingTitle">Product or service</label><input id="listingTitle" maxlength="140" required placeholder="What are you offering?"><label for="listingPrice">Price (optional)</label><input id="listingPrice" maxlength="40" placeholder="e.g. ₦25,000 or Negotiable"><label for="listingDescription">Description</label><textarea id="listingDescription" rows="3" maxlength="2000" required placeholder="Describe the item or service"></textarea><button class="btn btn-primary" type="submit">Publish listing</button><p id="listingMessage" class="form-status" role="status"></p></form><div id="marketplaceFeed" class="content-list"></div>
           </section>
@@ -190,7 +184,7 @@
           <section class="feature-panel" id="deptBusiness"><h3>Business &amp; Finance</h3><p class="muted">Business resources and finance information will be published through the platform content workflow.</p></section>
           <section class="member-announcements" id="memberAnnouncements" aria-live="polite" hidden><div class="feed-heading"><div><span class="eyebrow blue">PLATFORM UPDATES</span><h3>Announcements</h3></div></div><div id="announcementList"><p class="muted">No announcements yet.</p></div></section>
         </main>
-        <aside class="workspace-aside"><section class="side-widget"><h3>Member directory</h3><p class="muted">Discover other members and follow their public profiles.</p><div id="memberDirectory" class="content-list"><p class="muted">Directory will load after database setup.</p></div></section><section class="side-widget"><h3>Account &amp; privacy</h3><p class="muted">Your profile and private account details are protected by Supabase row-level security. Presence, friends, private messaging and voice/video calling need additional realtime and abuse-prevention setup before launch.</p></section></aside>
+        <aside class="workspace-aside"><section class="side-widget"><h3>Member directory</h3><p class="muted">Open a member profile, follow them or send a friend request.</p><div id="memberDirectory" class="content-list"><p class="muted">Directory will load after database setup.</p></div></section><section class="side-widget"><h3>Friend requests</h3><div id="friendRequests" class="content-list"><p class="muted">Your requests will appear here.</p></div></section><section class="side-widget"><h3>Profile preview</h3><div id="memberProfilePreview"><p class="muted">Select a member’s name to view their profile.</p></div></section><section class="side-widget"><h3>Account &amp; privacy</h3><p class="muted">Your profile and private account details are protected by Supabase row-level security. Presence, friends, private messaging and voice/video calling need additional realtime and abuse-prevention setup before launch.</p></section></aside>
       </div>
     </section>
 

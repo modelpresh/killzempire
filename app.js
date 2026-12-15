@@ -17,12 +17,12 @@ const departmentDetails = {
   news: ["News & Updates", "Find local, national and international news, entertainment, trending stories and important updates. Published articles will appear here when the content system is connected."],
   jobs: ["Jobs & Careers", "Explore vacancies, internships, graduate programmes, remote opportunities and practical career resources. Listings will be connected in a later development stage."],
   scholarships: ["Scholarships & Fellowships", "Browse scholarship and fellowship announcements, eligibility requirements, benefits, deadlines and official application links. KILLZEMPIRE shares information; it does not award scholarships."],
-  tv: ["KillzEmpire TV", "A community video-sharing feed where members and authorised creators can publish videos, add captions, follow creators, and interact through likes and comments. Video hosting, accounts and moderation are not connected yet."],
+  tv: ["KILLZEMPIRE Media", "Discover creator-owned or authorised music, podcasts, interviews, speeches, recordings and images. Audio streaming, downloads and image sharing require secure media storage and copyright safeguards. Video sharing is not part of KILLZEMPIRE Media."],
   business: ["Business & Finance", "Explore entrepreneurship, business opportunities, financial information, practical resources and business growth insights."],
   marketplace: ["Marketplace", "Discover products and services, explore vendor listings and connect with sellers. Vendor accounts, product listings and transactions are planned for a later stage."],
   email: ["Customer Support – Email", "Use email correspondence for enquiries, complaints, feedback and issues that need a written response. The official support email address will be added when configured."],
   chat: ["Online Support – Live Chat", "Get real-time assistance from a support representative when one is available. Live chat will be connected after the support platform and agent workflow are configured."],
-  connect: ["KillzEmpire Connect", "A broader professional and community network for member profiles, text and image posts, discussions, following, connections and private messaging. Member accounts and the backend are not connected yet."]
+  connect: ["KillzEmpire Connect", "A broader professional and community network for member profiles, text and image posts, discussions, following, connections and private messaging."]
 };
 document.querySelectorAll(".dept-card").forEach(card => {
   card.addEventListener("click", () => {
@@ -158,7 +158,7 @@ searchForm?.addEventListener("submit", event => {
       else if (!profiles?.length) adminMemberList.textContent = "No member profiles have been created yet.";
       else profiles.forEach(profile => {
         const row = document.createElement("div"); row.className = "admin-member-row";
-        const name = document.createElement("strong"); name.textContent = profile.display_name || "KILLZEMPIRE member";
+        const name = document.createElement("strong"); name.textContent = profile.display_name || "Name not yet set";
         const date = document.createElement("small"); date.textContent = profile.created_at ? new Date(profile.created_at).toLocaleDateString() : "Date unavailable";
         row.append(name, date); adminMemberList.append(row);
       });
@@ -170,6 +170,7 @@ searchForm?.addEventListener("submit", event => {
     const user = session?.user;
     currentUserId = user?.id || null;
     const isSignedIn = Boolean(user);
+    document.body.classList.toggle("member-mode", isSignedIn);
     if (isSignedIn) {
       if (signupForm) signupForm.hidden = true;
       if (loginForm) loginForm.hidden = true;
@@ -186,10 +187,10 @@ searchForm?.addEventListener("submit", event => {
     if (composerAvatar) composerAvatar.textContent = initial;
     if (isSignedIn) {
       setMessage("You are securely signed in. Your member dashboard is ready; community tools are being added in stages.");
-      dashboard?.scrollIntoView({ behavior: "smooth", block: "start" });
+
       loadMemberAnnouncements();
       loadAdminDashboard();
-      loadCommunityFeed(); loadTVFeed(); loadMarketplace(); loadMemberDirectory();
+      loadCommunityFeed(); loadMarketplace(); loadMemberDirectory(); loadFriendRequests();
     } else {
       if (adminDashboard) adminDashboard.hidden = true;
       if (memberAnnouncements) memberAnnouncements.hidden = true;
@@ -334,18 +335,92 @@ searchForm?.addEventListener("submit", event => {
       return false;
     }
   }
-  async function loadTVFeed() {
-    if (!authClient || !$("tvFeed")) return; const { data,error }=await authClient.from("tv_videos").select("id,title,video_url,caption,created_at").eq("is_published",true).order("created_at",{ascending:false}).limit(30); const target=$("tvFeed"); target.replaceChildren();
-    if(error){target.append(safeText("p","Video feed is not available until the platform setup SQL is run.","muted"));return;} if(!data?.length){target.append(safeText("p","No videos shared yet.","muted"));return;}
-    data.forEach(item=>{const card=safeText("article","","content-card");card.append(safeText("h4",item.title));if(item.caption)card.append(safeText("p",item.caption));const link=document.createElement("a");link.href=item.video_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Watch video";card.append(link,safeText("small",new Date(item.created_at).toLocaleDateString(),"muted"));target.append(card);});
-  }
   async function loadMarketplace() {
     if(!authClient||!( $("marketplaceFeed")))return; const {data,error}=await authClient.from("marketplace_listings").select("id,title,description,price_text,created_at").eq("status","active").order("created_at",{ascending:false}).limit(40);const target=$("marketplaceFeed");target.replaceChildren();
     if(error){target.append(safeText("p","Marketplace is not available until the platform setup SQL is run.","muted"));return;}if(!data?.length){target.append(safeText("p","No active listings yet.","muted"));return;}data.forEach(item=>{const card=safeText("article","","content-card");card.append(safeText("h4",item.title),safeText("p",item.description));if(item.price_text)card.append(safeText("strong",item.price_text));card.append(safeText("small",new Date(item.created_at).toLocaleDateString(),"muted"));target.append(card);});
   }
   async function loadMemberDirectory() {
-    if(!authClient||!$("memberDirectory"))return; const {data,error}=await authClient.from("profiles").select("id,display_name,bio").neq("id",currentUserId).limit(20);const target=$("memberDirectory");target.replaceChildren();if(error){target.append(safeText("p","Member directory is unavailable. Check profile read policies.","muted"));return;}if(!data?.length){target.append(safeText("p","No other member profiles to show yet.","muted"));return;}data.forEach(p=>{const row=safeText("div","","directory-row");row.append(safeText("strong",p.display_name||"KILLZEMPIRE member"),safeText("small",p.bio||"Community member"));target.append(row);});
+    if (!authClient || !$ ("memberDirectory") || !currentUserId) return;
+    const target = $("memberDirectory");
+    target.replaceChildren(safeText("p", "Loading members…", "muted"));
+    const [{ data, error }, { data: follows }, { data: requests }] = await Promise.all([
+      authClient.from("profiles").select("id,display_name,bio,avatar_url").neq("id", currentUserId).order("display_name", { ascending: true }).limit(40),
+      authClient.from("member_follows").select("followed_id").eq("follower_id", currentUserId),
+      authClient.from("friend_requests").select("id,sender_id,receiver_id,status").or(`sender_id.eq.${currentUserId},receiver_id.eq.${currentUserId}`)
+    ]);
+    target.replaceChildren();
+    if (error) { target.append(safeText("p", "Member directory is unavailable. Check profile read policies.", "muted")); return; }
+    if (!data?.length) { target.append(safeText("p", "No other member profiles to show yet.", "muted")); return; }
+    const followed = new Set((follows || []).map(x => x.followed_id));
+    const requestByMember = new Map();
+    (requests || []).forEach(r => requestByMember.set(r.sender_id === currentUserId ? r.receiver_id : r.sender_id, r));
+    data.forEach(profile => {
+      const row = safeText("div", "", "directory-row");
+      const name = document.createElement("button"); name.type = "button"; name.className = "member-name-link";
+      name.textContent = profile.display_name || "Member profile";
+      name.addEventListener("click", () => showMemberProfile(profile));
+      const bio = safeText("small", profile.bio || "KILLZEMPIRE member");
+      const actions = safeText("div", "", "directory-actions");
+      const follow = safeText("button", followed.has(profile.id) ? "Following" : "Follow", "mini-action");
+      follow.type = "button"; follow.disabled = followed.has(profile.id);
+      follow.addEventListener("click", async () => {
+        follow.disabled = true; follow.textContent = "Following…";
+        const { error: followError } = await authClient.from("member_follows").insert({ follower_id: currentUserId, followed_id: profile.id });
+        if (followError && followError.code !== "23505") { follow.disabled = false; follow.textContent = "Follow"; alert(`Could not follow this member: ${followError.message}`); return; }
+        follow.textContent = "Following";
+      });
+      const req = requestByMember.get(profile.id);
+      const friend = safeText("button", !req ? "Add friend" : req.status === "pending" ? (req.sender_id === currentUserId ? "Request sent" : "Respond to request") : req.status === "accepted" ? "Friends" : "Add friend", "mini-action");
+      friend.type = "button";
+      if (req?.status === "accepted" || (req?.status === "pending" && req.sender_id === currentUserId)) friend.disabled = true;
+      friend.addEventListener("click", async () => {
+        if (req?.status === "pending" && req.receiver_id === currentUserId) { await loadFriendRequests(); return; }
+        friend.disabled = true; friend.textContent = "Sending…";
+        const { error: requestError } = await authClient.from("friend_requests").insert({ sender_id: currentUserId, receiver_id: profile.id, status: "pending" });
+        if (requestError) { friend.disabled = false; friend.textContent = "Add friend"; alert(requestError.code === "23505" ? "A request already exists between you." : `Could not send request: ${requestError.message}`); return; }
+        friend.textContent = "Request sent";
+      });
+      actions.append(follow, friend); row.append(name, bio, actions); target.append(row);
+    });
   }
+  function showMemberProfile(profile) {
+    const panel = $("memberProfilePreview"); if (!panel) return;
+    panel.replaceChildren();
+    panel.append(safeText("h4", profile.display_name || "Member profile"));
+    panel.append(safeText("p", profile.bio || "This member has not added a bio yet.", "muted"));
+    const counts = safeText("p", "Loading connection counts…", "muted"); panel.append(counts);
+    Promise.all([
+      authClient.from("member_follows").select("follower_id", { count: "exact", head: true }).eq("followed_id", profile.id),
+      authClient.from("member_follows").select("followed_id", { count: "exact", head: true }).eq("follower_id", profile.id)
+    ]).then(([followers, following]) => { counts.textContent = `${followers.count ?? 0} followers · ${following.count ?? 0} following`; });
+  }
+  async function loadFriendRequests() {
+    const target = $("friendRequests"); if (!authClient || !target || !currentUserId) return;
+    const { data, error } = await authClient.from("friend_requests").select("id,sender_id,receiver_id,status,created_at").eq("receiver_id", currentUserId).eq("status", "pending").order("created_at", { ascending: false });
+    target.replaceChildren();
+    if (error) { target.append(safeText("p", "Friend requests are unavailable.", "muted")); return; }
+    if (!data?.length) { target.append(safeText("p", "No pending friend requests.", "muted")); return; }
+    const ids = [...new Set(data.map(x => x.sender_id))];
+    const { data: profiles } = await authClient.from("profiles").select("id,display_name").in("id", ids);
+    const names = new Map((profiles || []).map(x => [x.id, x.display_name || "Member"]));
+    data.forEach(request => {
+      const row = safeText("div", "", "directory-row"); row.append(safeText("strong", names.get(request.sender_id) || "Member"));
+      const actions = safeText("div", "", "directory-actions");
+      [ ["Accept", "accepted"], ["Decline", "declined"] ].forEach(([label, status]) => {
+        const button = safeText("button", label, "mini-action"); button.type = "button";
+        button.addEventListener("click", async () => {
+          button.disabled = true;
+          const { error: updateError } = await authClient.from("friend_requests").update({ status, updated_at: new Date().toISOString() }).eq("id", request.id);
+          if (updateError) { button.disabled = false; alert(`Could not update request: ${updateError.message}`); return; }
+          await loadFriendRequests(); await loadMemberDirectory();
+        }); actions.append(button);
+      }); row.append(actions); target.append(row);
+    });
+  }
+  $("refreshCommunityFeed")?.addEventListener("click", async event => {
+    const button = event.currentTarget; button.disabled = true; button.textContent = "Refreshing…";
+    await loadCommunityFeed(); button.disabled = false; button.textContent = "↻ Refresh feed";
+  });
   $("postForm")?.addEventListener("submit", async event => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -384,7 +459,6 @@ searchForm?.addEventListener("submit", event => {
       if (button) button.disabled = false;
     }
   });
-  $("tvForm")?.addEventListener("submit",async e=>{e.preventDefault();const payload={author_id:currentUserId,title:$("tvTitle").value.trim(),video_url:$("tvUrl").value.trim(),caption:$("tvCaption").value.trim()};const button=e.currentTarget.querySelector("button");button.disabled=true;const {error}=await authClient.from("tv_videos").insert(payload);button.disabled=false;$("tvMessage").textContent=error?"Video link could not be shared. Check the platform SQL setup.":"Your video link has been shared.";if(!error){e.currentTarget.reset();loadTVFeed();}});
   $("listingForm")?.addEventListener("submit",async e=>{e.preventDefault();const payload={seller_id:currentUserId,title:$("listingTitle").value.trim(),price_text:$("listingPrice").value.trim(),description:$("listingDescription").value.trim()};const button=e.currentTarget.querySelector("button");button.disabled=true;const {error}=await authClient.from("marketplace_listings").insert(payload);button.disabled=false;$("listingMessage").textContent=error?"Listing could not be published. Check the platform SQL setup.":"Your listing is now published.";if(!error){e.currentTarget.reset();loadMarketplace();}});
   $("supportForm")?.addEventListener("submit",async e=>{e.preventDefault();const payload={user_id:currentUserId,subject:$("supportSubject").value.trim(),message:$("supportBody").value.trim()};const button=e.currentTarget.querySelector("button");button.disabled=true;const {error}=await authClient.from("support_requests").insert(payload);button.disabled=false;$("supportMessage").textContent=error?"Your support request could not be sent. Please try again later.":"Your support request has been submitted.";if(!error)e.currentTarget.reset();});
   announcementForm?.addEventListener("submit", async event => {
